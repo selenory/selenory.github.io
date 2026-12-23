@@ -1260,3 +1260,237 @@ $("export-annee").addEventListener("click", () => {
 
     exporterCSV(Number($("choix-annee").value));
 });
+
+/* =========================================
+   PHÉNOMÈNES ASTRONOMIQUES ANNUELS
+   ========================================= */
+
+$("ephemerides").insertAdjacentHTML("beforeend", `
+
+    <div class="panneau">
+
+        <h3>Phénomènes astronomiques annuels</h3>
+
+        <div class="commandes-calendrier">
+
+            <label for="annee-phenomenes">Année UTC</label>
+
+            <input id="annee-phenomenes"
+                   type="number"
+                   min="1900"
+                   max="2100"
+                   value="${new Date().getUTCFullYear()}">
+
+            <button id="calculer-phenomenes">
+                Calculer
+            </button>
+
+        </div>
+
+        <h3>Éclipses lunaires et solaires</h3>
+
+        <div class="tableau-responsive">
+
+            <table class="tableau">
+
+                <thead>
+                    <tr>
+                        <th>Phénomène</th>
+                        <th>Type</th>
+                        <th>Date</th>
+                        <th>Heure maximale</th>
+                    </tr>
+                </thead>
+
+                <tbody id="tableau-eclipses">
+                    <tr>
+                        <td colspan="4">Calcul en attente...</td>
+                    </tr>
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <p>
+            Les éclipses répertoriées sont mondiales.
+            Leur visibilité locale n'est pas garantie.
+        </p>
+
+        <small>
+            Ne regardez jamais directement le Soleil sans
+            protection spécialement conçue pour son observation.
+            <a href="https://science.nasa.gov/eclipses/safety/"
+               target="_blank" rel="noopener noreferrer">
+                Consignes de sécurité de la NASA
+            </a>
+        </small>
+
+    </div>
+
+    <div class="panneau">
+
+        <h3>Périgées et apogées lunaires</h3>
+
+        <div class="tableau-responsive">
+
+            <table class="tableau">
+
+                <thead>
+                    <tr>
+                        <th>Événement</th>
+                        <th>Date</th>
+                        <th>Heure</th>
+                        <th>Distance</th>
+                    </tr>
+                </thead>
+
+                <tbody id="tableau-apsides">
+                    <tr>
+                        <td colspan="4">Calcul en attente...</td>
+                    </tr>
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <p>
+            Périgée : point de l'orbite où la Lune
+            est la plus proche de la Terre.
+        </p>
+
+        <p>
+            Apogée : point de l'orbite où la Lune
+            est la plus éloignée de la Terre.
+        </p>
+
+    </div>
+
+`);
+
+function traduireEclipse(type) {
+
+    const types = {
+        penumbral: "Pénombrale",
+        partial: "Partielle",
+        annular: "Annulaire",
+        total: "Totale"
+    };
+
+    return types[type] || "Non déterminé";
+}
+
+function afficherPhenomenes() {
+
+    const annee = Number($("annee-phenomenes").value);
+
+    const tableauEclipses = $("tableau-eclipses");
+    const tableauApsides = $("tableau-apsides");
+
+    if (!moteurDisponible()) return;
+
+    if (
+        !Number.isInteger(annee) ||
+        annee < 1900 ||
+        annee > 2100
+    ) {
+
+        alert("Choisissez une année entre 1900 et 2100.");
+
+        return;
+    }
+
+    const debut = new Date(Date.UTC(annee, 0, 1));
+    const fin = new Date(Date.UTC(annee + 1, 0, 1));
+
+    const eclipses = [];
+
+    /* Éclipses lunaires */
+
+    let lunaire = Astronomy.SearchLunarEclipse(debut);
+
+    while (lunaire && lunaire.peak.date < fin) {
+
+        eclipses.push({
+            nom: "Éclipse lunaire",
+            type: traduireEclipse(lunaire.kind),
+            date: lunaire.peak.date
+        });
+
+        lunaire = Astronomy.NextLunarEclipse(lunaire.peak);
+    }
+
+    /* Éclipses solaires */
+
+    let solaire =
+        Astronomy.SearchGlobalSolarEclipse(debut);
+
+    while (solaire && solaire.peak.date < fin) {
+
+        eclipses.push({
+            nom: "Éclipse solaire",
+            type: traduireEclipse(solaire.kind),
+            date: solaire.peak.date
+        });
+
+        solaire =
+            Astronomy.NextGlobalSolarEclipse(solaire.peak);
+    }
+
+    /* Classement chronologique */
+
+    eclipses.sort((a, b) => a.date - b.date);
+
+    tableauEclipses.replaceChildren();
+
+    eclipses.forEach(eclipse => {
+
+        const ligne = document.createElement("tr");
+
+        ligne.innerHTML = `
+            <td>${eclipse.nom}</td>
+            <td>${eclipse.type}</td>
+            <td>${formaterDate(eclipse.date)}</td>
+            <td>${formaterHeure(eclipse.date)}</td>
+        `;
+
+        tableauEclipses.appendChild(ligne);
+    });
+
+    /* Périgées et apogées */
+
+    tableauApsides.replaceChildren();
+
+    let apside = Astronomy.SearchLunarApsis(debut);
+
+    while (apside && apside.time.date < fin) {
+
+        const type =
+            apside.kind === Astronomy.ApsisKind.Pericenter
+                ? "Périgée"
+                : "Apogée";
+
+        const ligne = document.createElement("tr");
+
+        ligne.innerHTML = `
+            <td>${type}</td>
+            <td>${formaterDate(apside.time.date)}</td>
+            <td>${formaterHeure(apside.time.date)}</td>
+            <td>${arrondir(apside.dist_km, 0)} km</td>
+        `;
+
+        tableauApsides.appendChild(ligne);
+
+        apside = Astronomy.NextLunarApsis(apside);
+    }
+
+}
+
+$("calculer-phenomenes").addEventListener(
+    "click",
+    afficherPhenomenes
+);
+
+document.querySelector('[data-page="ephemerides"]')
+    .addEventListener("click", afficherPhenomenes);
