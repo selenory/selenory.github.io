@@ -794,3 +794,189 @@ setInterval(() => {
 }, 60000);
 
 console.log("SÉLÉNORY v0.0.1 Alpha - Initialisé");
+
+/* =========================================
+   MOTEUR DE RENDU GRAPHIQUE LUNAIRE
+   ========================================= */
+
+function dessinerDisqueLunaire(conteneur, date) {
+
+    const lune = calculerPhaseSimple(date);
+
+    const canvas = document.createElement("canvas");
+
+    const taille = 320;
+
+    canvas.width = taille;
+    canvas.height = taille;
+
+    canvas.style.width = "280px";
+    canvas.style.maxWidth = "100%";
+    canvas.style.height = "auto";
+    canvas.style.display = "block";
+    canvas.style.margin = "auto";
+
+    canvas.setAttribute("role", "img");
+
+    canvas.setAttribute(
+        "aria-label",
+        `${lune.phase}, illumination de ${arrondir(lune.illumination)} %`
+    );
+
+    const ctx = canvas.getContext("2d");
+
+    if (!ctx) return;
+
+    const image = ctx.createImageData(taille, taille);
+
+    const rayon = taille / 2 - 12;
+    const centre = taille / 2;
+
+    const fraction = lune.illumination / 100;
+
+    const lumiereZ = 2 * fraction - 1;
+
+    const direction = lune.angle < 180 ? 1 : -1;
+
+    const lumiereX =
+        direction * Math.sqrt(
+            Math.max(0, 1 - lumiereZ * lumiereZ)
+        );
+
+    /* Cratères décoratifs */
+
+    const crateres = [
+        [-0.30, -0.25, 0.12],
+        [0.22, -0.37, 0.09],
+        [-0.41, 0.35, 0.11],
+        [0.35, 0.24, 0.15],
+        [0.05, 0.08, 0.08],
+        [-0.12, 0.55, 0.07],
+        [0.48, -0.17, 0.06],
+        [-0.58, -0.02, 0.08],
+        [0.12, -0.65, 0.05],
+        [0.15, 0.55, 0.10]
+    ];
+
+    for (let py = 0; py < taille; py++) {
+
+        for (let px = 0; px < taille; px++) {
+
+            const x = (px - centre) / rayon;
+            const y = (py - centre) / rayon;
+
+            const r2 = x * x + y * y;
+
+            if (r2 > 1) continue;
+
+            const z = Math.sqrt(1 - r2);
+
+            let texture = 185;
+
+            texture += 18 * Math.sin(x * 13 + y * 8);
+            texture += 12 * Math.sin(x * 31 - y * 21);
+            texture += 5 * Math.sin(px * 7.31 + py * 9.17);
+
+            /* Relief des cratères */
+
+            crateres.forEach(cratere => {
+
+                const dx = x - cratere[0];
+                const dy = y - cratere[1];
+
+                const distance = Math.sqrt(dx * dx + dy * dy);
+
+                const rapport = distance / cratere[2];
+
+                if (rapport < 1) {
+
+                    texture -= 38 * (1 - rapport);
+
+                } else if (rapport < 1.15) {
+
+                    texture += 18 * (1.15 - rapport) / 0.15;
+                }
+            });
+
+            /* Éclairage du disque lunaire */
+
+            const eclairage = Math.max(
+                0,
+                x * lumiereX + z * lumiereZ
+            );
+
+            const luminosite =
+                texture * (
+                    0.045 + 0.955 * Math.pow(eclairage, 0.5)
+                );
+
+            const index = (py * taille + px) * 4;
+
+            const gris = Math.max(
+                0,
+                Math.min(255, luminosite)
+            );
+
+            image.data[index] = gris;
+            image.data[index + 1] = gris;
+            image.data[index + 2] = gris;
+            image.data[index + 3] = 255;
+        }
+    }
+
+    ctx.putImageData(image, 0, 0);
+
+    conteneur.replaceChildren(canvas);
+}
+
+/* Application du rendu graphique */
+
+function actualiserVisuelsLunaires() {
+
+    if (!moteurDisponible()) return;
+
+    const luneAccueil =
+        document.querySelector("#accueil .lune-visuelle");
+
+    if (
+        luneAccueil &&
+        !luneAccueil.querySelector("canvas")
+    ) {
+
+        dessinerDisqueLunaire(luneAccueil, new Date());
+    }
+
+    const luneSimulation =
+        document.querySelector("#simulation .lune-visuelle");
+
+    if (
+        luneSimulation &&
+        !luneSimulation.querySelector("canvas")
+    ) {
+
+        const date = new Date($("date-simulation").value);
+
+        if (Number.isFinite(date.getTime())) {
+
+            dessinerDisqueLunaire(luneSimulation, date);
+        }
+    }
+}
+
+/* Actualisation automatique des visuels */
+
+const observateurLunaire = new MutationObserver(
+    actualiserVisuelsLunaires
+);
+
+observateurLunaire.observe($("accueil"), {
+    childList: true,
+    subtree: true
+});
+
+observateurLunaire.observe($("resultat-simulation"), {
+    childList: true,
+    subtree: true
+});
+
+actualiserVisuelsLunaires();
