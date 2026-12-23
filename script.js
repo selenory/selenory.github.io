@@ -980,3 +980,283 @@ observateurLunaire.observe($("resultat-simulation"), {
 });
 
 actualiserVisuelsLunaires();
+
+/* =========================================
+   CALENDRIER ANNUEL ET EXPORT CSV
+   ========================================= */
+
+$("calendrier").insertAdjacentHTML("beforeend", `
+
+    <div class="panneau">
+
+        <h3>Calendrier lunaire annuel</h3>
+
+        <div class="commandes-calendrier">
+
+            <button id="annee-precedente">❮</button>
+
+            <input id="choix-annee"
+                   type="number"
+                   min="1900"
+                   max="2100"
+                   value="${new Date().getFullYear()}"
+                   aria-label="Année du calendrier">
+
+            <button id="annee-suivante">❯</button>
+
+            <button id="afficher-annee">
+                Afficher l'année
+            </button>
+
+        </div>
+
+        <div id="calendrier-annuel"
+             class="calendrier-annuel">
+        </div>
+
+    </div>
+
+    <div class="panneau">
+
+        <h3>Exportation des données</h3>
+
+        <div class="commandes-calendrier">
+
+            <button id="export-mois">
+                Exporter le mois (CSV)
+            </button>
+
+            <button id="export-annee">
+                Exporter l'année (CSV)
+            </button>
+
+        </div>
+
+    </div>
+
+`);
+
+/* Génération du calendrier sur 12 mois */
+
+function afficherCalendrierAnnuel() {
+
+    const annee = Number($("choix-annee").value);
+    const conteneur = $("calendrier-annuel");
+
+    if (!moteurDisponible()) {
+
+        conteneur.textContent =
+            "Moteur astronomique indisponible.";
+
+        return;
+    }
+
+    if (
+        !Number.isInteger(annee) ||
+        annee < 1900 ||
+        annee > 2100
+    ) {
+
+        conteneur.textContent =
+            "Sélectionnez une année entre 1900 et 2100.";
+
+        return;
+    }
+
+    conteneur.replaceChildren();
+
+    for (let mois = 0; mois < 12; mois++) {
+
+        const carte = document.createElement("article");
+        carte.className = "mois-annuel";
+
+        const titre = document.createElement("h3");
+
+        titre.textContent =
+            new Date(annee, mois, 1)
+                .toLocaleDateString("fr-FR", {
+                    month: "long"
+                });
+
+        carte.appendChild(titre);
+
+        const grille = document.createElement("div");
+        grille.className = "mini-calendrier";
+
+        JOURS.forEach(jour => {
+
+            const entete = document.createElement("span");
+
+            entete.className = "mini-entete";
+            entete.textContent = jour.charAt(0);
+
+            grille.appendChild(entete);
+        });
+
+        const decalage =
+            (new Date(annee, mois, 1).getDay() + 6) % 7;
+
+        for (let vide = 0; vide < decalage; vide++) {
+
+            grille.appendChild(
+                document.createElement("span")
+            );
+        }
+
+        const total =
+            new Date(annee, mois + 1, 0).getDate();
+
+        for (let jour = 1; jour <= total; jour++) {
+
+            const date = new Date(annee, mois, jour, 12);
+            const lune = calculerPhaseSimple(date);
+
+            const cellule = document.createElement("button");
+
+            cellule.type = "button";
+            cellule.className = "mini-jour";
+
+            cellule.innerHTML = `
+                <span>${jour}</span>
+                <span>${lune.symbole}</span>
+            `;
+
+            cellule.title =
+                `${cleDate(date)} — ${lune.phase}
+                 — ${arrondir(lune.illumination)} %`;
+
+            cellule.setAttribute(
+                "aria-label",
+                cellule.title
+            );
+
+            cellule.addEventListener("click", () => {
+
+                moisAffiche = new Date(annee, mois, 1);
+                dateSelectionnee = date;
+
+                afficherCalendrier();
+
+                $("detail-calendrier").scrollIntoView({
+                    behavior: "smooth",
+                    block: "center"
+                });
+            });
+
+            grille.appendChild(cellule);
+        }
+
+        carte.appendChild(grille);
+        conteneur.appendChild(carte);
+    }
+}
+
+/* Navigation annuelle */
+
+function changerAnnee(delta) {
+
+    const champ = $("choix-annee");
+    const annee = Number(champ.value) + delta;
+
+    if (annee < 1900 || annee > 2100) return;
+
+    champ.value = annee;
+
+    afficherCalendrierAnnuel();
+}
+
+$("annee-precedente").addEventListener(
+    "click", () => changerAnnee(-1)
+);
+
+$("annee-suivante").addEventListener(
+    "click", () => changerAnnee(1)
+);
+
+$("afficher-annee").addEventListener(
+    "click", afficherCalendrierAnnuel
+);
+
+/* Export des données compatible Excel */
+
+function exporterCSV(annee, mois = null) {
+
+    if (!moteurDisponible()) {
+
+        alert("Moteur astronomique indisponible.");
+
+        return;
+    }
+
+    if (
+        !Number.isInteger(annee) ||
+        annee < 1900 ||
+        annee > 2100
+    ) {
+
+        alert("Sélectionnez une année valide.");
+
+        return;
+    }
+
+    const lignes = [
+        "Date;Phase lunaire;Illumination (%);Distance (km)"
+    ];
+
+    const premierMois = mois === null ? 0 : mois;
+    const dernierMois = mois === null ? 11 : mois;
+
+    for (let m = premierMois; m <= dernierMois; m++) {
+
+        const total =
+            new Date(annee, m + 1, 0).getDate();
+
+        for (let jour = 1; jour <= total; jour++) {
+
+            const date = new Date(annee, m, jour, 12);
+            const lune = calculerPhaseSimple(date);
+
+            lignes.push([
+                date.toLocaleDateString("fr-FR"),
+                lune.phase,
+                lune.illumination.toFixed(2).replace(".", ","),
+                Math.round(lune.distance)
+            ].join(";"));
+        }
+    }
+
+    const fichier = new Blob(
+        ["\uFEFF" + lignes.join("\r\n")],
+        { type: "text/csv;charset=utf-8;" }
+    );
+
+    const url = URL.createObjectURL(fichier);
+    const lien = document.createElement("a");
+
+    const suffixe = mois === null
+        ? annee
+        : `${annee}-${String(mois + 1).padStart(2, "0")}`;
+
+    lien.href = url;
+    lien.download = `SELENORY_${suffixe}.csv`;
+
+    document.body.appendChild(lien);
+
+    lien.click();
+    lien.remove();
+
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+$("export-mois").addEventListener("click", () => {
+
+    exporterCSV(
+        moisAffiche.getFullYear(),
+        moisAffiche.getMonth()
+    );
+});
+
+$("export-annee").addEventListener("click", () => {
+
+    exporterCSV(Number($("choix-annee").value));
+});
