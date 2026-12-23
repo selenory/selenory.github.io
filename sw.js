@@ -3,7 +3,7 @@
 /* SÉLÉNORY – cache hors connexion.
    Augmenter CACHE_NAME lors de chaque nouvelle version. */
 
-const CACHE_NAME = "selenory-pwa-3";
+const CACHE_NAME = "selenory-pwa-1.0.0-r2";
 const INDEX = new URL("index.html", self.registration.scope).href;
 const ASTRONOMY =
     "https://cdn.jsdelivr.net/npm/astronomy-engine@2.1.19/astronomy.browser.min.js";
@@ -17,6 +17,10 @@ const LOCAL_FILES = [
     "./observatoire.css?v=1",
     "./agenda.js?v=1",
     "./agenda.css?v=1",
+    "./release.js?v=1",
+    "./release.css?v=1",
+    "./saints.js?v=1",
+    "./saints.css?v=1",
     "./manifest.webmanifest",
     "./icon-192.png",
     "./icon-512.png"
@@ -86,7 +90,7 @@ self.addEventListener("fetch", event => {
 
     const knownPaths = [
         "/style.css", "/script.js", "/pwa.js",
-        "/observatoire.js", "/observatoire.css", "/agenda.js", "/agenda.css",
+        "/observatoire.js", "/observatoire.css", "/agenda.js", "/agenda.css", "/release.js", "/release.css", "/saints.js", "/saints.css",
         "/manifest.webmanifest", "/icon-192.png", "/icon-512.png"
     ];
     if (!knownPaths.includes(url.pathname)) return;
@@ -102,4 +106,12 @@ self.addEventListener("fetch", event => {
                 new Response("Ressource hors connexion indisponible.", {status: 503});
         }
     })());
+});
+
+
+// Activation immédiate uniquement lorsque l’utilisateur choisit d’appliquer la mise à jour.
+self.addEventListener("message", event => {
+    if (event.data && event.data.type === "SELENORY_ACTIVATE_UPDATE") {
+        event.waitUntil(self.skipWaiting());
+    }
 });

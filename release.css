@@ -1,0 +1,30 @@
+/* SÉLÉNORY 1.0 – finitions de l’interface */
+header .release-version {
+    display:inline-block;
+    background:#1e293b;
+    color:#bfdbfe;
+    border:1px solid #334155;
+    margin:10px 0 0;
+    padding:3px 12px;
+    border-radius:99px;
+    font-size:12px;
+    font-weight:normal;
+    letter-spacing:0.03em;
+}
+header .release-version + p {margin-top:7px;}
+.release-panel {text-align:left}
+.release-panel p {overflow-wrap:anywhere}
+button:disabled {opacity:.55;cursor:not-allowed!important}
+.onglet.actif {font-weight:600}
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {scroll-behavior:auto!important; transition:none!important; animation:none!important}
+}
+@media (max-width:480px) {
+    header h1 {letter-spacing:3px}
+    .navigation {justify-content:flex-start;flex-wrap:nowrap;overflow-x:auto}
+    .navigation .onglet {white-space:nowrap;flex-shrink:0}
+    .indicateur p {font-size:20px}
+}
+@media print {
+    .release-version {display:none!important}
+}

@@ -1,0 +1,123 @@
+/* SÉLÉNORY — accueil centré et fêtes du calendrier. */
+main {
+    box-sizing: border-box;
+    width: 100%;
+    margin-inline: auto;
+}
+#accueil {
+    text-align: center;
+    width: 100%;
+    max-width: 1100px;
+    box-sizing: border-box;
+    margin-inline: auto;
+    padding-inline: 0;
+}
+#accueil > h2, #accueil > p, #accueil > small {
+    margin-inline: auto;
+    text-align: center;
+}
+#accueil .lune-visuelle {
+    margin-inline: auto;
+}
+#accueil .indicateurs {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: stretch;
+    gap: 16px;
+    width: 100%;
+    max-width: 1000px;
+    margin-inline: auto;
+}
+#accueil .indicateurs > * {
+    box-sizing: border-box;
+    flex: 0 1 calc((100% - 32px) / 3);
+    min-width: 0;
+    text-align: center;
+    overflow-wrap: anywhere;
+}
+.fete-accueil {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    width: min(100%, 410px);
+    margin: 16px auto 26px;
+    padding: 14px 20px;
+    background: #18243a;
+    border: 1px solid #57617a;
+    border-radius: 12px;
+}
+.fete-libelle {
+    font-size: .75rem;
+    color: #c4cce1;
+    letter-spacing: .07em;
+    text-transform: uppercase;
+}
+.fete-nom {
+    font-size: clamp(1.2rem, 3vw, 1.65rem);
+    color: #f9d99a;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+}
+.fete-note, .fetes-note-calendrier {
+    font-size: .78rem;
+    color: #b6c4d7;
+}
+.jour-fete {
+    display: block;
+    font-size: .75rem;
+    line-height: 1.25;
+    color: #f9d99a;
+    overflow-wrap: anywhere;
+    max-width: 100%;
+    margin-top: 4px;
+}
+#grille-calendrier .jour {
+    min-width: 0;
+    height: auto;
+    min-height: 102px;
+}
+.detail-fete {
+    display: block;
+    margin-top: .55rem;
+    color: #f9d99a;
+    font-weight: 600;
+}
+.mois-annuel .mini-jour {
+    min-width: 0;
+    height: auto;
+    min-height: 46px;
+}
+.mini-fete {
+    display: block;
+    font-size: .6rem;
+    line-height: 1.2;
+    color: #f9d99a;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+}
+.fetes-note-calendrier {
+    line-height: 1.6;
+    margin: 18px auto;
+}
+@media (max-width: 760px) {
+    #accueil .indicateurs > * {
+        flex-basis: calc((100% - 16px) / 2);
+    }
+    #grille-calendrier .jour { min-height: 86px; padding-inline: 2px; }
+    .jour-fete { font-size: .65rem; }
+}
+@media (max-width: 410px) {
+    #accueil .indicateurs > * { flex-basis: 100%; }
+    .jour-fete { font-size: .58rem; }
+    #grille-calendrier .jour { min-height: 80px; }
+}
+@media print {
+    .fete-nom, .jour-fete, .detail-fete, .mini-fete, .fete-note,
+    .fete-libelle, .fetes-note-calendrier { color: #222 !important; }
+    .fete-accueil { background: white !important; border-color: #777; }
+}
