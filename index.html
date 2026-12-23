@@ -13,6 +13,7 @@
     <title>SÉLÉNORY - Observatoire lunaire</title>
     <link rel="stylesheet" href="style.css?v=6">
     <link rel="stylesheet" href="observatoire.css?v=1">
+    <link rel="stylesheet" href="agenda.css?v=1">
     <link rel="manifest" href="manifest.webmanifest">
     <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
     <link rel="apple-touch-icon" href="icon-192.png">
@@ -49,6 +50,10 @@
 
         <button class="onglet" data-page="connaissances">
             Connaissances
+        </button>
+
+        <button class="onglet" data-page="agenda">
+            Agenda et journal
         </button>
 
         <button class="onglet" data-page="parametres">
@@ -274,6 +279,64 @@
 
         </section>
 
+        <!-- MODULE AGENDA ET JOURNAL -->
+        <section id="agenda" class="page" hidden>
+            <h2>Mon agenda astronomique</h2>
+            <div class="panneau agenda-panel">
+                <h3>Événements de l’année (UTC)</h3>
+                <div class="commandes-calendrier">
+                    <label for="agenda-annee">Année</label>
+                    <input type="number" id="agenda-annee" min="1900" max="2100">
+                    <button id="agenda-generer" type="button">Calculer l’agenda</button>
+                </div>
+                <div class="agenda-filtres">
+                    <label><input type="checkbox" value="phases" checked> Phases principales</label>
+                    <label><input type="checkbox" value="eclipses" checked> Éclipses mondiales</label>
+                    <label><input type="checkbox" value="orbite" checked> Périgées et apogées</label>
+                </div>
+                <p id="agenda-count" aria-live="polite"></p>
+                <div class="tableau-responsive agenda-table-scroll">
+                    <table class="tableau">
+                        <thead><tr><th>Événement</th><th>Date</th><th>Heure</th><th>Information</th></tr></thead>
+                        <tbody id="agenda-lignes"></tbody>
+                    </table>
+                </div>
+                <div class="commandes-calendrier">
+                    <button id="agenda-ics" type="button">Exporter vers un agenda (.ics)</button>
+                    <button id="agenda-csv" type="button">Exporter vers Excel (.csv)</button>
+                </div>
+                <small>Horaires affichés selon vos paramètres. Les éclipses sont mondiales, non des prévisions de visibilité locale.</small>
+            </div>
+
+            <div class="panneau agenda-panel" id="journal-panel">
+                <h3>Journal personnel d’observation</h3>
+                <p>Consignez vos observations. Elles restent dans le stockage local de cet appareil jusqu’à leur export.</p>
+                <form id="journal-form">
+                    <label for="journal-date">Date et heure locales</label>
+                    <input type="datetime-local" id="journal-date" required>
+                    <label for="journal-ciel">Conditions d’observation</label>
+                    <select id="journal-ciel">
+                        <option>Ciel dégagé</option><option>Partiellement nuageux</option>
+                        <option>Couvert</option><option>Non précisé</option>
+                    </select>
+                    <label for="journal-notes">Notes personnelles</label>
+                    <textarea id="journal-notes" maxlength="4000" rows="5" required placeholder="Ce que vous avez observé…"></textarea>
+                    <p id="journal-phase"></p>
+                    <button type="submit" id="journal-save">Enregistrer l’observation</button>
+                    <button type="button" id="journal-cancel" hidden>Annuler la modification</button>
+                </form>
+                <p id="journal-status" aria-live="polite"></p>
+                <div id="journal-liste"></div>
+                <div class="commandes-calendrier">
+                    <button id="journal-export" type="button">Sauvegarder le journal (.json)</button>
+                    <button id="journal-csv" type="button">Exporter le journal (.csv)</button>
+                    <button id="journal-import-button" type="button">Restaurer une sauvegarde</button>
+                    <input id="journal-import" type="file" accept=".json,application/json" hidden>
+                </div>
+                <small>Le stockage local n’est pas un coffre-fort chiffré. Conservez une sauvegarde privée si vos notes sont importantes.</small>
+            </div>
+        </section>
+
         <!-- MODULE PARAMÈTRES -->
 
         <section id="parametres" class="page" hidden>
@@ -344,7 +407,7 @@
 
                 <h3>À propos de SÉLÉNORY</h3>
 
-                <p>Version 0.2.0 Alpha</p>
+                <p>Version 0.3.0 Alpha</p>
                 <p>Logiciel libre sous licence MIT.</p>
 
                 <a href="https://github.com/selenory/selenory.github.io"
@@ -362,7 +425,7 @@
 
     <footer>
 
-        <p>SÉLÉNORY v0.2.0 Alpha — Open Source</p>
+        <p>SÉLÉNORY v0.3.0 Alpha — Open Source</p>
 
         <p>
             Moteur astronomique :
@@ -386,6 +449,7 @@
 <script src="script.js?v=9"></script>
     <script src="pwa.js?v=1"></script>
     <script src="observatoire.js?v=1"></script>
+    <script src="agenda.js?v=1"></script>
 
 </body>
 
