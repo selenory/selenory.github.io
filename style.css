@@ -487,3 +487,57 @@ footer p {
         font-size: 23px;
     }
 }
+/* Calendrier annuel */
+
+.calendrier-annuel {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+    gap: 20px;
+    margin-top: 25px;
+}
+
+.mois-annuel {
+    background-color: var(--carte);
+    border: 1px solid var(--bordure);
+    border-radius: 12px;
+    padding: 15px;
+}
+
+.mois-annuel h3 {
+    color: var(--accent-clair);
+    text-transform: capitalize;
+    text-align: center;
+}
+
+.mini-calendrier {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 3px;
+}
+
+.mini-entete {
+    color: var(--secondaire);
+    text-align: center;
+    font-size: 13px;
+    padding: 6px 0;
+}
+
+.mini-calendrier button.mini-jour {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    padding: 4px 1px;
+    min-width: 0;
+    font-size: 12px;
+    border-radius: 4px;
+}
+
+.mini-jour span:last-child {
+    font-size: 18px;
+}
+
+#choix-annee {
+    width: 110px;
+}
