@@ -1494,3 +1494,216 @@ $("calculer-phenomenes").addEventListener(
 
 document.querySelector('[data-page="ephemerides"]')
     .addEventListener("click", afficherPhenomenes);
+
+/* =========================================
+   GRAPHIQUES ASTRONOMIQUES
+   ========================================= */
+
+$("calendrier").insertAdjacentHTML("beforeend", `
+
+    <div class="panneau" id="panneau-graphiques">
+
+        <h3>Évolution de l'illumination lunaire</h3>
+
+        <canvas id="graphique-illumination"
+                width="900"
+                height="280"
+                role="img"
+                aria-label="Graphique mensuel de l'illumination lunaire">
+        </canvas>
+
+        <h3>Évolution de la distance Terre-Lune</h3>
+
+        <canvas id="graphique-distance"
+                width="900"
+                height="280"
+                role="img"
+                aria-label="Graphique mensuel de la distance Terre-Lune">
+        </canvas>
+
+        <small>Mesures calculées à midi, heure locale.</small>
+
+    </div>
+
+`);
+
+function tracerGraphique(canvas, valeurs, minimum, maximum, unite) {
+
+    const ctx = canvas.getContext("2d");
+
+    if (!ctx) return;
+
+    const largeur = canvas.width;
+    const hauteur = canvas.height;
+
+    const margeGauche = 100;
+    const margeDroite = 25;
+    const margeHaut = 25;
+    const margeBas = 40;
+
+    const zoneLargeur =
+        largeur - margeGauche - margeDroite;
+
+    const zoneHauteur =
+        hauteur - margeHaut - margeBas;
+
+    ctx.clearRect(0, 0, largeur, hauteur);
+
+    ctx.font = "13px Arial";
+
+    /* Lignes horizontales et échelle */
+
+    for (let i = 0; i <= 5; i++) {
+
+        const valeur =
+            maximum - (maximum - minimum) * i / 5;
+
+        const y = margeHaut + zoneHauteur * i / 5;
+
+        ctx.strokeStyle = "#334155";
+
+        ctx.beginPath();
+        ctx.moveTo(margeGauche, y);
+        ctx.lineTo(largeur - margeDroite, y);
+        ctx.stroke();
+
+        ctx.fillStyle = "#94a3b8";
+
+        ctx.textAlign = "right";
+
+        ctx.fillText(
+            Math.round(valeur).toLocaleString("fr-FR") + " " + unite,
+            margeGauche - 8,
+            y + 4
+        );
+    }
+
+    /* Axe horizontal : jours du mois */
+
+    ctx.textAlign = "center";
+
+    valeurs.forEach((valeur, index) => {
+
+        const x =
+            margeGauche + index / (valeurs.length - 1) * zoneLargeur;
+
+        if (index % 5 === 0 || index === valeurs.length - 1) {
+
+            ctx.fillStyle = "#94a3b8";
+
+            ctx.fillText(
+                String(index + 1),
+                x,
+                hauteur - 15
+            );
+        }
+    });
+
+    /* Courbe des données */
+
+    ctx.strokeStyle = "#60a5fa";
+    ctx.lineWidth = 3;
+
+    ctx.beginPath();
+
+    valeurs.forEach((valeur, index) => {
+
+        const x =
+            margeGauche + index / (valeurs.length - 1) * zoneLargeur;
+
+        const y =
+            margeHaut +
+            (maximum - valeur) / (maximum - minimum) * zoneHauteur;
+
+        if (index === 0) {
+
+            ctx.moveTo(x, y);
+
+        } else {
+
+            ctx.lineTo(x, y);
+        }
+    });
+
+    ctx.stroke();
+
+    /* Points de mesure */
+
+    valeurs.forEach((valeur, index) => {
+
+        const x =
+            margeGauche + index / (valeurs.length - 1) * zoneLargeur;
+
+        const y =
+            margeHaut +
+            (maximum - valeur) / (maximum - minimum) * zoneHauteur;
+
+        ctx.fillStyle = "#93c5fd";
+
+        ctx.beginPath();
+        ctx.arc(x, y, 3, 0, Math.PI * 2);
+        ctx.fill();
+    });
+
+}
+
+function afficherGraphiquesLunaires() {
+
+    if (!moteurDisponible()) return;
+
+    const annee = moisAffiche.getFullYear();
+    const mois = moisAffiche.getMonth();
+
+    const total =
+        new Date(annee, mois + 1, 0).getDate();
+
+    const illuminations = [];
+    const distances = [];
+
+    for (let jour = 1; jour <= total; jour++) {
+
+        const date = new Date(annee, mois, jour, 12);
+        const lune = calculerPhaseSimple(date);
+
+        illuminations.push(lune.illumination);
+        distances.push(lune.distance);
+    }
+
+    tracerGraphique(
+        $("graphique-illumination"),
+        illuminations,
+        0,
+        100,
+        "%"
+    );
+
+    const minimum =
+        Math.floor(Math.min(...distances) / 5000) * 5000;
+
+    const maximum =
+        Math.max(
+            minimum + 5000,
+            Math.ceil(Math.max(...distances) / 5000) * 5000
+        );
+
+    tracerGraphique(
+        $("graphique-distance"),
+        distances,
+        minimum,
+        maximum,
+        "km"
+    );
+}
+
+/* Actualisation au changement de mois */
+
+const observateurGraphiques = new MutationObserver(
+    afficherGraphiquesLunaires
+);
+
+observateurGraphiques.observe($("titre-calendrier"), {
+    childList: true,
+    subtree: true
+});
+
+afficherGraphiquesLunaires();
