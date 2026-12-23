@@ -1,0 +1,34 @@
+/* SÉLÉNORY – observation et pédagogie */
+.observation-panel, .knowledge-panel { text-align: left; }
+.observation-muted { color: var(--secondaire); }
+.observation-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(210px,1fr)); gap: 12px; }
+.observation-card { background:var(--carte); border:1px solid var(--bordure); border-radius:12px; padding:16px; }
+.observation-card h4 { margin:0; color:var(--secondaire); font-size:14px; font-weight:normal; }
+.observation-card p { color:var(--texte); font-size:25px; font-weight:bold; margin:8px 0 2px; font-variant-numeric:tabular-nums; }
+.observation-direction { display:flex; align-items:center; gap:26px; padding:20px; margin:20px 0; border:1px solid var(--bordure); border-radius:12px; }
+.obs-compass { flex:0 0 132px; width:132px; height:132px; border:1px solid var(--secondaire); border-radius:50%; position:relative; font-size:13px; font-weight:bold; color:var(--secondaire); }
+.obs-compass span { position:absolute; }
+.obs-n { top:3px; left:50%; transform:translateX(-50%); }
+.obs-e { right:5px; top:50%; transform:translateY(-50%); }
+.obs-s { bottom:3px; left:50%; transform:translateX(-50%); }
+.obs-w { left:5px; top:50%; transform:translateY(-50%); }
+.obs-needle { position:absolute; inset:24px; }
+.obs-needle i { position:absolute; left:50%; top:1px; width:4px; height:50%; background:var(--accent); transform:translateX(-50%); border-radius:3px; }
+.obs-needle i::before { content:""; position:absolute; top:-2px; left:-5px; border-left:7px solid transparent; border-right:7px solid transparent; border-bottom:10px solid var(--accent); }
+.observation-direction h4 { margin:0; font-size:19px; }
+.knowledge-panel details { border-top:1px solid var(--bordure); padding:14px 0; }
+.knowledge-panel summary { cursor:pointer; font-weight:bold; color:var(--accent-clair); }
+.knowledge-panel details p { margin:10px 0 0; color:#cbd5e1; }
+.observation-glossary { display:grid; grid-template-columns:minmax(110px,180px) 1fr; gap:12px 20px; }
+.observation-glossary dt { font-weight:bold; color:var(--accent-clair); }
+.observation-glossary dd { margin:0; color:#cbd5e1; }
+.observation-sources { padding-left:20px; }
+.observation-sources li { margin:8px 0; }
+#quiz-lunaire fieldset { border:1px solid var(--bordure); border-radius:8px; padding:12px; margin:0 0 18px; min-width:0; }
+#quiz-lunaire legend { font-weight:bold; padding:0 5px; }
+#quiz-lunaire label { display:flex; gap:10px; align-items:center; margin:7px 0; cursor:pointer; }
+#quiz-lunaire input[type=radio] { accent-color:var(--accent); }
+#quiz-lunaire button { margin-right:8px; }
+.quiz-feedback { font-size:14px; color:var(--accent-clair); }
+#quiz-resultat { font-size:21px; font-weight:bold; }
+@media (max-width:480px) { .observation-direction { flex-direction:column; align-items:flex-start; } .observation-grid { grid-template-columns:1fr; } .observation-glossary { grid-template-columns:1fr; gap:5px; } .observation-glossary dd { margin-bottom:12px; } }

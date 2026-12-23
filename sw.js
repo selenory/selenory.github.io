@@ -3,7 +3,7 @@
 /* SÉLÉNORY – cache hors connexion.
    Augmenter CACHE_NAME lors de chaque nouvelle version. */
 
-const CACHE_NAME = "selenory-pwa-1";
+const CACHE_NAME = "selenory-pwa-2";
 const INDEX = new URL("index.html", self.registration.scope).href;
 const ASTRONOMY =
     "https://cdn.jsdelivr.net/npm/astronomy-engine@2.1.19/astronomy.browser.min.js";
@@ -13,6 +13,8 @@ const LOCAL_FILES = [
     "./style.css?v=6",
     "./script.js?v=9",
     "./pwa.js?v=1",
+    "./observatoire.js?v=1",
+    "./observatoire.css?v=1",
     "./manifest.webmanifest",
     "./icon-192.png",
     "./icon-512.png"
@@ -82,6 +84,7 @@ self.addEventListener("fetch", event => {
 
     const knownPaths = [
         "/style.css", "/script.js", "/pwa.js",
+        "/observatoire.js", "/observatoire.css",
         "/manifest.webmanifest", "/icon-192.png", "/icon-512.png"
     ];
     if (!knownPaths.includes(url.pathname)) return;
