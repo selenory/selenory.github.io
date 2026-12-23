@@ -541,3 +541,92 @@ footer p {
 #choix-annee {
     width: 110px;
 }
+/* Graphiques astronomiques */
+
+#panneau-graphiques canvas {
+    display: block;
+    width: 100%;
+    max-width: 1000px;
+    height: auto;
+    margin: 20px auto 35px;
+    background-color: var(--fond);
+    border-radius: 10px;
+}
+
+/* Mode impression */
+
+@media print {
+
+    @page {
+        size: A4 landscape;
+        margin: 10mm;
+    }
+
+    body {
+        background: white !important;
+        color: black !important;
+        display: block;
+    }
+
+    header,
+    footer,
+    .navigation,
+    .commandes-calendrier,
+    #detail-calendrier {
+        display: none !important;
+    }
+
+    main {
+        padding: 0;
+        max-width: none;
+    }
+
+    #calendrier > .panneau {
+        display: none !important;
+    }
+
+    .impression-annee #panneau-annuel {
+        display: block !important;
+    }
+
+    .impression-annee #titre-calendrier,
+    .impression-annee #grille-calendrier {
+        display: none !important;
+    }
+
+    .jour,
+    .mois-annuel,
+    .mini-jour,
+    #panneau-annuel {
+        background: white !important;
+        color: black !important;
+        border-color: #cccccc !important;
+        box-shadow: none !important;
+    }
+
+    .jour {
+        min-height: 65px;
+    }
+
+    .jour-illumination,
+    .jour-semaine,
+    .mini-entete,
+    .mois-annuel h3 {
+        color: black !important;
+    }
+
+    .calendrier-annuel {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 8px;
+    }
+
+    .mois-annuel {
+        break-inside: avoid;
+        padding: 8px;
+    }
+
+    .mini-calendrier button.mini-jour {
+        font-size: 10px;
+        padding: 2px;
+    }
+}
