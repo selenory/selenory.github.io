@@ -100,3 +100,64 @@ footer {
     outline: 2px solid #93c5fd;
     outline-offset: 3px;
 }
+/* Tableau de bord astronomique */
+
+.lune-visuelle {
+    font-size: 130px;
+    line-height: 1.4;
+    margin: 20px auto;
+    filter: drop-shadow(0 0 25px rgba(147, 197, 253, 0.25));
+}
+
+.indicateurs {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 20px;
+    margin: 35px 0;
+}
+
+.indicateur {
+    background-color: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 12px;
+    padding: 25px 15px;
+    transition: border-color 0.25s ease;
+}
+
+.indicateur:hover {
+    border-color: #60a5fa;
+}
+
+.indicateur h3 {
+    color: #94a3b8;
+    font-size: 15px;
+    font-weight: 500;
+    margin: 0 0 15px;
+}
+
+.indicateur p {
+    color: #f1f5f9;
+    font-size: 24px;
+    font-weight: bold;
+    margin: 0;
+}
+
+.page small {
+    color: #94a3b8;
+    font-size: 13px;
+}
+
+@media (max-width: 600px) {
+    .lune-visuelle {
+        font-size: 100px;
+    }
+
+    .indicateurs {
+        grid-template-columns: 1fr;
+    }
+
+    .onglet {
+        padding: 12px;
+        font-size: 14px;
+    }
+}
