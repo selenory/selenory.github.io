@@ -1,83 +1,389 @@
+
 <!DOCTYPE html>
 <html lang="fr">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta name="description"
+          content="SÉLÉNORY, observatoire lunaire interactif et open source.">
+
+    <meta name="theme-color" content="#0f172a">
+
     <title>SÉLÉNORY - Observatoire lunaire</title>
-   <link rel="stylesheet" href="style.css?v=3">
+
+    <link rel="stylesheet" href="style.css?v=4">
 </head>
 
 <body>
+
+    <!-- En-tête -->
 
     <header>
         <h1>SÉLÉNORY</h1>
         <p>La Lune à portée de tous.</p>
     </header>
-<nav class="navigation" aria-label="Navigation principale">
 
-    <button class="onglet actif" data-page="accueil">
-        Accueil
-    </button>
+    <!-- Navigation principale -->
 
-    <button class="onglet" data-page="calendrier">
-        Calendrier lunaire
-    </button>
+    <nav class="navigation" aria-label="Navigation principale">
 
-    <button class="onglet" data-page="ephemerides">
-        Éphémérides
-    </button>
+        <button class="onglet actif" data-page="accueil">
+            Accueil
+        </button>
 
-    <button class="onglet" data-page="simulation">
-        Simulation
-    </button>
+        <button class="onglet" data-page="calendrier">
+            Calendrier lunaire
+        </button>
 
-    <button class="onglet" data-page="connaissances">
-        Connaissances
-    </button>
+        <button class="onglet" data-page="ephemerides">
+            Éphémérides
+        </button>
 
-    <button class="onglet" data-page="parametres">
-        Paramètres
-    </button>
+        <button class="onglet" data-page="simulation">
+            Simulation
+        </button>
 
-</nav>
+        <button class="onglet" data-page="connaissances">
+            Connaissances
+        </button>
+
+        <button class="onglet" data-page="parametres">
+            Paramètres
+        </button>
+
+    </nav>
+
     <main>
-        <main>
 
-    <section id="accueil" class="page">
-        <h2>Phase lunaire du jour</h2>
-        <p id="date-actuelle"></p>
-        <p>Calcul en attente...</p>
-    </section>
+        <!-- MODULE ACCUEIL -->
 
-    <section id="calendrier" class="page" hidden>
-        <h2>Calendrier lunaire</h2>
-    </section>
+        <section id="accueil" class="page">
 
-    <section id="ephemerides" class="page" hidden>
-        <h2>Éphémérides astronomiques</h2>
-    </section>
+            <h2>Phase lunaire du jour</h2>
 
-    <section id="simulation" class="page" hidden>
-        <h2>Simulation lunaire</h2>
-    </section>
+            <p id="date-actuelle"></p>
 
-    <section id="connaissances" class="page" hidden>
-        <h2>Comprendre la Lune</h2>
-    </section>
+            <p>Calcul des données astronomiques...</p>
 
-    <section id="parametres" class="page" hidden>
-        <h2>Paramètres de SÉLÉNORY</h2>
-    </section>
+        </section>
 
-</main>
-   
+        <!-- MODULE CALENDRIER -->
+
+        <section id="calendrier" class="page" hidden>
+
+            <h2>Calendrier lunaire</h2>
+
+            <div class="commandes-calendrier">
+
+                <button id="mois-precedent">
+                    ❮ Précédent
+                </button>
+
+                <input type="month"
+                       id="choix-mois"
+                       aria-label="Choisir le mois">
+
+                <button id="mois-suivant">
+                    Suivant ❯
+                </button>
+
+                <button id="calendrier-aujourdhui">
+                    Aujourd'hui
+                </button>
+
+            </div>
+
+            <h3 id="titre-calendrier"></h3>
+
+            <div id="grille-calendrier"
+                 class="grille-calendrier">
+            </div>
+
+            <p id="detail-calendrier"
+               aria-live="polite">
+                Sélectionnez une date.
+            </p>
+
+            <small>
+                Phases indicatives calculées à midi, heure locale.
+            </small>
+
+        </section>
+
+        <!-- MODULE ÉPHÉMÉRIDES -->
+
+        <section id="ephemerides" class="page" hidden>
+
+            <h2>Éphémérides astronomiques</h2>
+
+            <div class="panneau">
+
+                <h3>Prochaines phases principales</h3>
+
+                <div class="tableau-responsive">
+
+                    <table class="tableau">
+
+                        <thead>
+                            <tr>
+                                <th scope="col">Phase</th>
+                                <th scope="col">Date</th>
+                                <th scope="col">Heure</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="tableau-ephemerides">
+                            <tr>
+                                <td colspan="3">
+                                    Calcul en attente...
+                                </td>
+                            </tr>
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+            <div class="panneau">
+
+                <h3>Observation depuis votre position</h3>
+
+                <p id="lever-lune">
+                    Lever de Lune : —
+                </p>
+
+                <p id="coucher-lune">
+                    Coucher de Lune : —
+                </p>
+
+                <p id="distance-lune">
+                    Distance Terre-Lune : —
+                </p>
+
+            </div>
+
+        </section>
+
+        <!-- MODULE SIMULATION -->
+
+        <section id="simulation" class="page" hidden>
+
+            <h2>Simulation lunaire</h2>
+
+            <div class="panneau">
+
+                <label for="date-simulation">
+                    Date et heure d'observation
+                </label>
+
+                <input type="datetime-local"
+                       id="date-simulation">
+
+                <button id="lancer-simulation">
+                    Calculer la phase
+                </button>
+
+                <div id="resultat-simulation"
+                     aria-live="polite">
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- MODULE CONNAISSANCES -->
+
+        <section id="connaissances" class="page" hidden>
+
+            <h2>Comprendre la Lune</h2>
+
+            <div class="panneau">
+
+                <h3>Pourquoi la Lune change-t-elle de forme ?</h3>
+
+                <p>
+                    La Lune réfléchit la lumière du Soleil.
+                    Au cours de son orbite autour de la Terre,
+                    la portion éclairée que nous observons varie.
+                    Ce phénomène produit les phases lunaires.
+                </p>
+
+                <p>
+                    Un cycle lunaire dure en moyenne 29,53 jours.
+                </p>
+
+            </div>
+
+            <div class="phases-grid">
+
+                <article class="fiche-phase">
+                    <span>🌑</span>
+                    <h3>Nouvelle lune</h3>
+                    <p>Le disque lunaire est presque invisible.</p>
+                </article>
+
+                <article class="fiche-phase">
+                    <span>🌒</span>
+                    <h3>Premier croissant</h3>
+                    <p>La portion éclairée augmente.</p>
+                </article>
+
+                <article class="fiche-phase">
+                    <span>🌓</span>
+                    <h3>Premier quartier</h3>
+                    <p>Environ la moitié du disque est éclairée.</p>
+                </article>
+
+                <article class="fiche-phase">
+                    <span>🌔</span>
+                    <h3>Gibbeuse croissante</h3>
+                    <p>Plus de la moitié du disque est éclairée.</p>
+                </article>
+
+                <article class="fiche-phase">
+                    <span>🌕</span>
+                    <h3>Pleine lune</h3>
+                    <p>Le disque apparaît presque entièrement éclairé.</p>
+                </article>
+
+                <article class="fiche-phase">
+                    <span>🌖</span>
+                    <h3>Gibbeuse décroissante</h3>
+                    <p>La portion éclairée diminue.</p>
+                </article>
+
+                <article class="fiche-phase">
+                    <span>🌗</span>
+                    <h3>Dernier quartier</h3>
+                    <p>Environ la moitié du disque reste éclairée.</p>
+                </article>
+
+                <article class="fiche-phase">
+                    <span>🌘</span>
+                    <h3>Dernier croissant</h3>
+                    <p>La Lune approche de sa prochaine nouvelle lune.</p>
+                </article>
+
+            </div>
+
+        </section>
+
+        <!-- MODULE PARAMÈTRES -->
+
+        <section id="parametres" class="page" hidden>
+
+            <h2>Paramètres de SÉLÉNORY</h2>
+
+            <div class="panneau">
+
+                <h3>Localisation de l'observateur</h3>
+
+                <label for="latitude">Latitude</label>
+
+                <input type="number"
+                       id="latitude"
+                       min="-90"
+                       max="90"
+                       step="any">
+
+                <label for="longitude">Longitude</label>
+
+                <input type="number"
+                       id="longitude"
+                       min="-180"
+                       max="180"
+                       step="any">
+
+                <button id="localisation-auto">
+                    Utiliser ma position actuelle
+                </button>
+
+            </div>
+
+            <div class="panneau">
+
+                <h3>Préférences horaires</h3>
+
+                <label for="fuseau-horaire">
+                    Fuseau horaire
+                </label>
+
+                <select id="fuseau-horaire">
+
+                    <option value="auto">
+                        Automatique
+                    </option>
+
+                    <option value="Europe/Paris">
+                        Paris
+                    </option>
+
+                    <option value="UTC">
+                        Temps universel UTC
+                    </option>
+
+                </select>
+
+                <button id="enregistrer-parametres">
+                    Enregistrer les paramètres
+                </button>
+
+                <p id="message-parametres"
+                   aria-live="polite">
+                </p>
+
+            </div>
+
+            <div class="panneau">
+
+                <h3>À propos de SÉLÉNORY</h3>
+
+                <p>Version 0.0.1 Alpha</p>
+                <p>Logiciel libre sous licence MIT.</p>
+
+                <a href="https://github.com/selenory/selenory.github.io"
+                   target="_blank" rel="noopener noreferrer">
+                    Consulter le code source
+                </a>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- Pied de page -->
 
     <footer>
-        <p>SÉLÉNORY v0.0.1 Alpha - Open Source</p>
+
+        <p>SÉLÉNORY v0.0.1 Alpha — Open Source</p>
+
+        <p>
+            Moteur astronomique :
+            <a href="https://github.com/cosinekitty/astronomy"
+               target="_blank" rel="noopener noreferrer">
+                Astronomy Engine
+            </a>
+        </p>
+
     </footer>
-<script src="https://cdn.jsdelivr.net/npm/astronomy-engine@2.1.19/astronomy.browser.min.js"></script>
-<script src="script.js?v=3"></script>
+
+    <noscript>
+        JavaScript doit être activé pour utiliser SÉLÉNORY.
+    </noscript>
+
+    <!-- Moteur astronomique -->
+
+    <script src="https://cdn.jsdelivr.net/npm/astronomy-engine@2.1.19/astronomy.browser.min.js"></script>
+
+    <!-- Moteur principal SÉLÉNORY -->
+
+    <script src="script.js?v=4"></script>
+
 </body>
 
 </html>
