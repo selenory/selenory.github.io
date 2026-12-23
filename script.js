@@ -1707,3 +1707,67 @@ observateurGraphiques.observe($("titre-calendrier"), {
 });
 
 afficherGraphiquesLunaires();
+/* Impression des calendriers */
+
+$("calendrier-annuel").closest(".panneau").id =
+    "panneau-annuel";
+
+$("calendrier").insertAdjacentHTML("beforeend", `
+
+    <div class="panneau">
+
+        <h3>Impression et export PDF</h3>
+
+        <div class="commandes-calendrier">
+
+            <button id="imprimer-mois">
+                Imprimer le mois
+            </button>
+
+            <button id="imprimer-annee">
+                Imprimer l'année
+            </button>
+
+        </div>
+
+    </div>
+
+`);
+
+$("imprimer-mois").addEventListener("click", () => {
+
+    document.body.classList.add("impression-mois");
+
+    window.print();
+});
+
+$("imprimer-annee").addEventListener("click", () => {
+
+    const annee = Number($("choix-annee").value);
+
+    if (
+        !moteurDisponible() ||
+        !Number.isInteger(annee) ||
+        annee < 1900 ||
+        annee > 2100
+    ) {
+
+        alert("Sélectionnez une année valide.");
+
+        return;
+    }
+
+    afficherCalendrierAnnuel();
+
+    document.body.classList.add("impression-annee");
+
+    window.print();
+});
+
+window.addEventListener("afterprint", () => {
+
+    document.body.classList.remove(
+        "impression-mois",
+        "impression-annee"
+    );
+});
